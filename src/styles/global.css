@@ -10,6 +10,8 @@
   --primary-foreground: 150 12% 4%;
   --border: 150 8% 16%;
   --input: 150 8% 16%;
+  --surface: 150 10% 7%;
+  --surface-2: 150 9% 10%;
 
   --font-display: "Instrument Serif", serif;
   --font-body: "Inter", sans-serif;
@@ -25,6 +27,8 @@
   --color-primary-foreground: hsl(var(--primary-foreground));
   --color-border: hsl(var(--border));
   --color-input: hsl(var(--input));
+  --color-surface: hsl(var(--surface));
+  --color-surface-2: hsl(var(--surface-2));
 
   --font-display: var(--font-display);
   --font-body: var(--font-body);
@@ -36,6 +40,32 @@
     font-family: var(--font-body);
     background-color: hsl(var(--background));
     color: hsl(var(--foreground));
+  }
+
+  ::selection {
+    background: hsl(var(--accent) / 0.25);
+    color: hsl(var(--foreground));
+  }
+
+  :focus-visible {
+    outline: 2px solid hsl(var(--accent));
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  .skip-link {
+    position: absolute;
+    left: 1rem;
+    top: -3rem;
+    z-index: 100;
+    background: hsl(var(--surface));
+    color: hsl(var(--foreground));
+    padding: 0.75rem 1.25rem;
+    border-radius: 0.5rem;
+    transition: top 0.2s ease;
+  }
+  .skip-link:focus {
+    top: 1rem;
   }
 }
 
@@ -73,15 +103,97 @@
   pointer-events: none;
 }
 
-/* phosphor glow helpers */
-.text-glow {
+/* stronger variant for modals / mobile nav panel */
+.liquid-glass-strong {
+  background: rgba(10, 14, 12, 0.72);
+  background-blend-mode: normal;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: none;
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.1),
+    0 20px 60px -20px rgba(0, 0, 0, 0.6);
+  position: relative;
+  overflow: hidden;
+}
+.liquid-glass-strong::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.4px;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.35) 0%,
+    rgba(255, 255, 255, 0.1) 20%,
+    rgba(255, 255, 255, 0) 40%,
+    rgba(255, 255, 255, 0) 60%,
+    rgba(255, 255, 255, 0.1) 80%,
+    rgba(255, 255, 255, 0.35) 100%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* phosphor glow helpers — @utility so hover:/group-hover: variants work */
+@utility text-glow {
   color: hsl(var(--accent));
   text-shadow: 0 0 24px hsl(var(--accent-glow) / 0.45);
 }
-.cta-glow {
+@utility cta-glow {
   box-shadow:
     inset 0 1px 1px rgba(255, 255, 255, 0.12),
     0 0 32px -6px hsl(var(--accent-glow) / 0.45);
+}
+
+.glow-divider {
+  height: 1px;
+  border: 0;
+  background: linear-gradient(90deg, transparent, hsl(var(--accent) / 0.4), transparent);
+  box-shadow: 0 0 12px hsl(var(--accent) / 0.25);
+}
+
+.link-accent {
+  color: hsl(var(--accent));
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  text-decoration-line: underline;
+  transition: text-shadow 0.2s ease;
+}
+.link-accent:hover {
+  text-shadow: 0 0 16px hsl(var(--accent) / 0.5);
+}
+
+/* reading progress bar — CSS scroll-driven, zero JS */
+.reading-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 2px;
+  width: 100%;
+  transform-origin: left;
+  transform: scaleX(0);
+  background: hsl(var(--accent));
+  box-shadow: 0 0 12px hsl(var(--accent) / 0.6);
+  z-index: 50;
+  animation: grow-progress linear;
+  animation-timeline: scroll(root);
+}
+@keyframes grow-progress {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* scroll-triggered entrance for below-the-fold sections */
+.animate-on-view {
+  animation: fade-rise linear both;
+  animation-timeline: view();
+  animation-range: entry 0% cover 30%;
 }
 
 @keyframes fade-rise {
@@ -102,4 +214,154 @@
 }
 .animate-fade-rise-delay-2 {
   animation: fade-rise 0.8s ease-out 0.4s both;
+}
+
+/* reading surface — hand-tuned prose scope (not the Tailwind typography plugin) */
+.prose-phosphor {
+  color: hsl(var(--foreground) / 0.9);
+}
+.prose-phosphor > * + * {
+  margin-top: 1.5em;
+}
+.prose-phosphor h2 {
+  font-family: var(--font-display);
+  font-size: 1.875rem;
+  line-height: 1.2;
+  margin-top: 3.5rem;
+  margin-bottom: 1rem;
+  color: hsl(var(--foreground));
+  scroll-margin-top: 6rem;
+}
+.prose-phosphor h3 {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  line-height: 1.25;
+  margin-top: 2.5rem;
+  margin-bottom: 0.75rem;
+  color: hsl(var(--foreground));
+  scroll-margin-top: 6rem;
+}
+.prose-phosphor h2 > a.heading-anchor,
+.prose-phosphor h3 > a.heading-anchor {
+  color: hsl(var(--accent));
+  text-decoration: none;
+  margin-left: 0.5rem;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+.prose-phosphor h2:hover > a.heading-anchor,
+.prose-phosphor h3:hover > a.heading-anchor {
+  opacity: 1;
+}
+.prose-phosphor p {
+  font-size: 1.125rem;
+  line-height: 1.75;
+}
+.prose-phosphor a:not(.heading-anchor) {
+  color: hsl(var(--accent));
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+.prose-phosphor a:not(.heading-anchor):hover {
+  text-shadow: 0 0 16px hsl(var(--accent) / 0.5);
+}
+.prose-phosphor blockquote {
+  border-left: 2px solid hsl(var(--accent) / 0.5);
+  box-shadow: -1px 0 12px -4px hsl(var(--accent) / 0.25);
+  padding-left: 1.5rem;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.375rem;
+  color: hsl(var(--foreground) / 0.8);
+}
+.prose-phosphor :not(pre) > code {
+  font-family: var(--font-mono);
+  background: hsl(var(--surface-2));
+  color: hsl(var(--accent));
+  padding: 0.15rem 0.4rem;
+  border-radius: 0.35rem;
+  font-size: 0.9em;
+}
+.prose-phosphor ul,
+.prose-phosphor ol {
+  padding-left: 1.5rem;
+}
+.prose-phosphor li {
+  padding-left: 0.25rem;
+  margin-top: 0.5em;
+}
+.prose-phosphor ul > li::marker {
+  color: hsl(var(--accent) / 0.7);
+}
+.prose-phosphor ol > li::marker {
+  color: hsl(var(--accent) / 0.7);
+  font-family: var(--font-mono);
+}
+.prose-phosphor hr {
+  height: 1px;
+  border: 0;
+  margin: 3rem 0;
+  background: linear-gradient(90deg, transparent, hsl(var(--accent) / 0.4), transparent);
+  box-shadow: 0 0 12px hsl(var(--accent) / 0.25);
+}
+.prose-phosphor figure {
+  margin-top: 2rem;
+  margin-bottom: 2rem;
+}
+.prose-phosphor figcaption {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  color: hsl(var(--muted-foreground));
+  text-align: center;
+  margin-top: 0.75rem;
+}
+.prose-phosphor img {
+  border-radius: 1rem;
+}
+.prose-phosphor table {
+  width: 100%;
+  border-collapse: collapse;
+  background: hsl(var(--surface));
+  border-radius: 0.75rem;
+  overflow: hidden;
+  font-size: 0.9375rem;
+}
+.prose-phosphor th {
+  font-family: var(--font-mono);
+  text-align: left;
+  font-weight: 500;
+  padding: 0.75rem 1rem;
+  background: hsl(var(--surface-2));
+  color: hsl(var(--muted-foreground));
+}
+.prose-phosphor td {
+  padding: 0.75rem 1rem;
+  border-top: 1px solid hsl(var(--border));
+}
+.prose-phosphor tr:nth-child(even) td {
+  background: hsl(var(--surface-2) / 0.4);
+}
+
+/* reduced motion: strip every animation site-wide */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .animate-fade-rise,
+  .animate-fade-rise-delay,
+  .animate-fade-rise-delay-2,
+  .animate-on-view {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .reading-progress {
+    animation: none !important;
+    transform: scaleX(1) !important;
+  }
 }

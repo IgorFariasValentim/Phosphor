@@ -1,0 +1,45 @@
+---
+export const prerender = true;
+
+import { getCollection, render } from "astro:content";
+import PostLayout from "../../layouts/PostLayout.astro";
+import Callout from "../../components/mdx/Callout.astro";
+import GlowDivider from "../../components/mdx/GlowDivider.astro";
+import Figure from "../../components/mdx/Figure.astro";
+import KBD from "../../components/mdx/KBD.astro";
+import TIL from "../../components/mdx/TIL.astro";
+
+export async function getStaticPaths() {
+  const allPosts = await getCollection("posts", ({ data }) => import.meta.env.PROD ? !data.draft : true);
+
+  return allPosts.map((post) => {
+    const sameCategory = allPosts.filter((p) => p.id !== post.id && p.data.category === post.data.category);
+    const sorted = [...allPosts].sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+    const idx = sorted.findIndex((p) => p.id === post.id);
+
+    const related = allPosts
+      .filter((p) => p.id !== post.id && p.data.tags.some((t) => post.data.tags.includes(t)))
+      .slice(0, 3);
+
+    return {
+      params: { slug: post.id },
+      props: {
+        post,
+        prevPost: sorted[idx + 1],
+        nextPost: idx > 0 ? sorted[idx - 1] : undefined,
+        relatedPosts: related.length > 0 ? related : sameCategory.slice(0, 3),
+      },
+    };
+  });
+}
+
+const { post, prevPost, nextPost, relatedPosts } = Astro.props;
+const { Content, headings, remarkPluginFrontmatter } = await render(post);
+const minutesRead = (remarkPluginFrontmatter as { minutesRead?: number }).minutesRead ?? 1;
+
+const components = { Callout, GlowDivider, Figure, KBD, TIL };
+---
+
+<PostLayout post={post} minutesRead={minutesRead} headings={headings} prevPost={prevPost} nextPost={nextPost} relatedPosts={relatedPosts}>
+  <Content components={components} />
+</PostLayout>

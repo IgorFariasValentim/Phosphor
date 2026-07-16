@@ -1,0 +1,23 @@
+---
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  caption?: string;
+  width?: number;
+  height?: number;
+}
+
+const { src, alt, caption, width, height } = Astro.props;
+
+if (!alt) {
+  throw new Error("Figure: `alt` is required.");
+}
+---
+
+<figure class="not-prose">
+  <Image src={src} alt={alt} width={width} height={height} loading="lazy" class="rounded-2xl w-full h-auto" />
+  {caption && <figcaption class="font-mono text-[13px] text-muted-foreground text-center mt-3">{caption}</figcaption>}
+</figure>

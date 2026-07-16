@@ -1,0 +1,73 @@
+---
+import { Image } from "astro:assets";
+import type { CollectionEntry } from "astro:content";
+
+interface Props {
+  post: CollectionEntry<"posts">;
+  minutesRead?: number;
+  withCover?: boolean;
+}
+
+const { post, minutesRead, withCover = false } = Astro.props;
+const { title, description, pubDate, category, tags, cover, coverAlt } = post.data;
+
+const dateLabel = pubDate.toLocaleDateString("pt-BR", { day: "2-digit", month: "short", year: "numeric" });
+const href = `/ensaios/${post.id}`;
+
+const categoryLabels: Record<string, string> = {
+  ensaio: "ensaio",
+  tutorial: "tutorial",
+  news: "news",
+  build: "build",
+  review: "review",
+  til: "til",
+};
+---
+
+<a
+  href={href}
+  class="group bg-surface rounded-2xl p-6 flex flex-col gap-3 transition hover:-translate-y-1 hover:ring-1 hover:ring-accent/30"
+>
+  {
+    withCover && cover && (
+      <Image
+        src={cover}
+        alt={coverAlt ?? ""}
+        width={640}
+        height={360}
+        loading="lazy"
+        class="rounded-xl w-full h-40 object-cover mb-1"
+      />
+    )
+  }
+
+  <div class="flex items-center gap-2 font-mono text-[11px] tracking-wide text-muted-foreground uppercase">
+    <span class="text-accent">{categoryLabels[category]}</span>
+    <span aria-hidden="true">·</span>
+    <span>{dateLabel}</span>
+    {minutesRead && (
+      <>
+        <span aria-hidden="true">·</span>
+        <span>{minutesRead} min</span>
+      </>
+    )}
+  </div>
+
+  <h3 class="font-display text-2xl leading-snug text-foreground line-clamp-2 group-hover:text-glow transition-colors">
+    {title}
+  </h3>
+
+  <p class="text-muted-foreground text-sm leading-relaxed line-clamp-2">{description}</p>
+
+  {
+    tags.length > 0 && (
+      <div class="flex flex-wrap gap-2 mt-1">
+        {tags.slice(0, 3).map((tag) => (
+          <span class="font-mono text-[10px] tracking-wide uppercase text-muted-foreground bg-surface-2 rounded-full px-2.5 py-1">
+            #{tag}
+          </span>
+        ))}
+      </div>
+    )
+  }
+</a>

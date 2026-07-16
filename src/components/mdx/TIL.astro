@@ -1,0 +1,17 @@
+---
+interface Props {
+  title: string;
+  date?: Date;
+}
+
+const { title, date } = Astro.props;
+---
+
+<div class="not-prose bg-surface rounded-xl p-5 my-8 max-w-sm">
+  <p class="font-mono text-[11px] tracking-widest uppercase text-accent mb-2">til</p>
+  <p class="font-display text-lg text-foreground mb-1">{title}</p>
+  {date && <p class="font-mono text-[11px] text-muted-foreground mb-2">{date.toLocaleDateString("pt-BR")}</p>}
+  <div class="text-sm text-foreground/80 leading-relaxed [&>p]:m-0">
+    <slot />
+  </div>
+</div>

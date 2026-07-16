@@ -1,0 +1,130 @@
+---
+import type { CollectionEntry } from "astro:content";
+import type { Page } from "astro";
+import PostCard from "./PostCard.astro";
+
+interface Props {
+  page: Page<CollectionEntry<"posts">>;
+  minutesReadMap: Record<string, number>;
+  activeCategory?: string;
+  featured?: CollectionEntry<"posts">;
+}
+
+const { page, minutesReadMap, activeCategory, featured } = Astro.props;
+
+const categories = [
+  { value: undefined, label: "Todos", href: "/ensaios" },
+  { value: "ensaio", label: "Ensaios", href: "/categoria/ensaio" },
+  { value: "tutorial", label: "Tutoriais", href: "/categoria/tutorial" },
+  { value: "build", label: "Build", href: "/categoria/build" },
+  { value: "review", label: "Reviews", href: "/categoria/review" },
+  { value: "til", label: "TIL", href: "/categoria/til" },
+  { value: "news", label: "News", href: "/categoria/news" },
+];
+
+const categoryLabels: Record<string, string> = {
+  ensaio: "ensaio",
+  tutorial: "tutorial",
+  news: "news",
+  build: "build",
+  review: "review",
+  til: "til",
+};
+
+const featuredMinutes = featured ? minutesReadMap[featured.id] : undefined;
+---
+
+<div class="flex items-center justify-between flex-wrap gap-4 mb-10">
+  <div class="flex flex-wrap gap-2">
+    {
+      categories.map((cat) => (
+        <a
+          href={cat.href}
+          class={`liquid-glass font-mono text-xs rounded-full px-4 py-2 transition-transform hover:scale-[1.03] ${
+            cat.value === activeCategory ? "cta-glow text-accent" : "text-muted-foreground"
+          }`}
+        >
+          {cat.label}
+        </a>
+      ))
+    }
+  </div>
+  <button
+    type="button"
+    data-search-trigger
+    class="liquid-glass flex items-center gap-2 rounded-full px-4 py-2 text-xs text-muted-foreground hover:text-foreground transition-colors font-mono"
+  >
+    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>
+    <span>⌘K</span>
+  </button>
+</div>
+
+{
+  featured && (
+    <a
+      href={`/ensaios/${featured.id}`}
+      class="group block bg-surface rounded-3xl p-8 md:p-12 mb-12 hover:ring-1 hover:ring-accent/30 transition"
+    >
+      <div class="flex items-center gap-2 font-mono text-[11px] tracking-wide text-muted-foreground uppercase mb-4">
+        <span class="text-accent">destaque</span>
+        <span aria-hidden="true">·</span>
+        <span>{categoryLabels[featured.data.category]}</span>
+        {featuredMinutes && (
+          <>
+            <span aria-hidden="true">·</span>
+            <span>{featuredMinutes} min</span>
+          </>
+        )}
+      </div>
+      <h2 class="font-display text-3xl md:text-4xl text-foreground leading-tight group-hover:text-glow transition-colors max-w-3xl">
+        {featured.data.title}
+      </h2>
+      <p class="text-muted-foreground text-base mt-4 max-w-2xl leading-relaxed">{featured.data.description}</p>
+    </a>
+  )
+}
+
+{
+  page.data.length === 0 ? (
+    <div class="text-center py-24">
+      <p class="font-display text-2xl text-foreground mb-3">Nada aqui ainda — mas tem coisa vindo.</p>
+      <a href="/newsletter" class="link-accent font-mono text-sm">
+        assina a newsletter pra saber assim que sair →
+      </a>
+    </div>
+  ) : (
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      {page.data.map((post) => (
+        <PostCard post={post} minutesRead={minutesReadMap[post.id]} />
+      ))}
+    </div>
+  )
+}
+
+{
+  page.lastPage > 1 && (
+    <div class="flex items-center justify-center gap-4 mt-16">
+      <a
+        href={page.url.prev ?? "#"}
+        aria-disabled={!page.url.prev}
+        class={`liquid-glass rounded-full px-5 py-2.5 text-sm font-mono transition-transform ${
+          page.url.prev ? "text-foreground hover:scale-[1.03]" : "text-muted-foreground/40 pointer-events-none"
+        }`}
+      >
+        ← anterior
+      </a>
+      <span class="font-mono text-xs text-muted-foreground">
+        {page.currentPage} / {page.lastPage}
+      </span>
+      <a
+        href={page.url.next ?? "#"}
+        aria-disabled={!page.url.next}
+        class={`liquid-glass rounded-full px-5 py-2.5 text-sm font-mono transition-transform ${
+          page.url.next ? "text-foreground hover:scale-[1.03]" : "text-muted-foreground/40 pointer-events-none"
+        }`}
+      >
+        próximo →
+      </a>
+    </div>
+  )
+}

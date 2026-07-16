@@ -1,0 +1,25 @@
+---
+interface Props {
+  variant?: "info" | "tip" | "warn";
+}
+
+const { variant = "info" } = Astro.props;
+
+const labels: Record<string, string> = {
+  info: "nota",
+  tip: "dica",
+  warn: "atenção",
+};
+
+const borderClass =
+  variant === "warn" ? "border-amber-400/60 shadow-[-1px_0_12px_-4px_rgba(251,191,36,0.25)]" : "border-accent/50 shadow-[-1px_0_12px_-4px_hsl(var(--accent)/0.25)]";
+
+const labelClass = variant === "warn" ? "text-amber-400" : "text-accent";
+---
+
+<div class={`not-prose bg-surface rounded-xl border-l-2 ${borderClass} px-5 py-4 my-8`}>
+  <p class={`font-mono text-[11px] tracking-widest uppercase mb-2 ${labelClass}`}>{labels[variant]}</p>
+  <div class="text-foreground/85 text-[1rem] leading-relaxed [&>p]:m-0">
+    <slot />
+  </div>
+</div>

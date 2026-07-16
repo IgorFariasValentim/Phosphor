@@ -1,0 +1,55 @@
+---
+export const prerender = true;
+
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout title="Página não encontrada" description="Essa página não existe.">
+  <section class="min-h-[70vh] flex flex-col items-center justify-center text-center px-6">
+    <div class="h-3 w-3 rounded-full bg-accent shadow-[0_0_24px_hsl(var(--accent)/0.6)] mb-8 animate-flicker">
+    </div>
+    <h1 class="font-display text-7xl text-foreground mb-4">404</h1>
+    <p class="text-muted-foreground text-lg mb-10">Sinal perdido no escuro.</p>
+    <div class="flex items-center gap-6">
+      <a href="/" class="liquid-glass cta-glow rounded-full px-6 py-2.5 text-sm text-foreground hover:scale-[1.03] transition-transform">
+        voltar pro início
+      </a>
+      <a href="/ensaios" class="link-accent text-sm font-mono">ler os ensaios</a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  @keyframes flicker {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    45% {
+      opacity: 1;
+    }
+    47% {
+      opacity: 0.3;
+    }
+    49% {
+      opacity: 1;
+    }
+    72% {
+      opacity: 1;
+    }
+    73% {
+      opacity: 0.4;
+    }
+    75% {
+      opacity: 1;
+    }
+  }
+  .animate-flicker {
+    animation: flicker 4s ease-in-out infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .animate-flicker {
+      animation: none;
+    }
+  }
+</style>

@@ -1,0 +1,44 @@
+---
+const repo = import.meta.env.PUBLIC_GISCUS_REPO;
+const repoId = import.meta.env.PUBLIC_GISCUS_REPO_ID;
+const category = import.meta.env.PUBLIC_GISCUS_CATEGORY ?? "Comments";
+const categoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
+
+const configured = Boolean(repo && repoId && categoryId);
+---
+
+{
+  configured ? (
+    <div class="giscus mt-4" />
+  ) : (
+    <p class="font-mono text-xs text-muted-foreground bg-surface rounded-xl px-4 py-3 mt-4">
+      comentários via Giscus ainda não configurados — defina PUBLIC_GISCUS_* no .env
+    </p>
+  )
+}
+
+<p class="font-mono text-xs text-muted-foreground mt-4">
+  ou comenta no <a href="#" class="link-accent">Discord · O Kernel</a>
+</p>
+
+{
+  configured && (
+    <script
+      is:inline
+      src="https://giscus.app/client.js"
+      data-repo={repo}
+      data-repo-id={repoId}
+      data-category={category}
+      data-category-id={categoryId}
+      data-mapping="pathname"
+      data-strict="0"
+      data-reactions-enabled="1"
+      data-emit-metadata="0"
+      data-input-position="top"
+      data-theme="dark_dimmed"
+      data-lang="pt"
+      crossorigin="anonymous"
+      async
+    />
+  )
+}

@@ -1,0 +1,15 @@
+---
+import NewsletterForm from "./islands/NewsletterForm";
+
+interface Props {
+  compact?: boolean;
+}
+
+const { compact = false } = Astro.props;
+---
+
+<div class={`liquid-glass rounded-2xl ${compact ? "p-6 mt-10" : "p-10"} text-center`}>
+  <p class="font-display text-2xl text-foreground mb-1">Gostou? Recebe o próximo no email.</p>
+  <p class="text-muted-foreground text-sm mb-5">Sem spam. Cancela quando quiser.</p>
+  <NewsletterForm compact={compact} client:visible />
+</div>
