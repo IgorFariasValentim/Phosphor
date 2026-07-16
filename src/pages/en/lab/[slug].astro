@@ -1,0 +1,17 @@
+---
+export const prerender = true;
+
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import LabExperimentContent from "../../../components/LabExperimentContent.astro";
+import { labExperiments } from "../../../lib/lab-experiments";
+
+export async function getStaticPaths() {
+  return labExperiments.map((exp) => ({ params: { slug: exp.slug }, props: { exp } }));
+}
+
+const { exp } = Astro.props;
+---
+
+<BaseLayout title={exp.title} description={exp.description}>
+  <LabExperimentContent exp={exp} />
+</BaseLayout>

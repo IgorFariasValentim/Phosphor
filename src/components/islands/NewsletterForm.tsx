@@ -1,4 +1,12 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
+import { ui, defaultLang } from "../../i18n/ui";
+import type { Lang } from "../../i18n/utils";
+
+function getClientLang(): Lang {
+  if (typeof window === "undefined") return defaultLang;
+  const seg = window.location.pathname.split("/")[1];
+  return seg === "en" ? "en" : defaultLang;
+}
 
 type Status = "idle" | "loading" | "success" | "error";
 
@@ -7,6 +15,13 @@ interface Props {
 }
 
 export default function NewsletterForm({ compact = false }: Props) {
+  const [lang, setLang] = useState<Lang>(defaultLang);
+  const t = (key: keyof (typeof ui)[typeof defaultLang]) => ui[lang][key] ?? ui[defaultLang][key];
+
+  useEffect(() => {
+    setLang(getClientLang());
+  }, []);
+
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<Status>("idle");
   const [message, setMessage] = useState("");
@@ -26,22 +41,22 @@ export default function NewsletterForm({ compact = false }: Props) {
       const res = await fetch("/api/subscribe", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email }),
+        body: JSON.stringify({ email, lang }),
       });
       const data = await res.json();
 
       if (!res.ok || !data.ok) {
         setStatus("error");
-        setMessage(data.message ?? "Não deu pra assinar agora. Tenta de novo em instantes.");
+        setMessage(data.message ?? t("newsletter.form.errorGeneric"));
         return;
       }
 
       setStatus("success");
-      setMessage(data.message ?? "Quase lá — confirma no seu email 🌱");
+      setMessage(data.message ?? t("newsletter.form.success"));
       setEmail("");
     } catch {
       setStatus("error");
-      setMessage("Falha de rede. Tenta de novo em instantes.");
+      setMessage(t("newsletter.form.errorNetwork"));
     }
   };
 
@@ -49,9 +64,7 @@ export default function NewsletterForm({ compact = false }: Props) {
     return (
       <div className="bg-surface-2 rounded-xl px-5 py-4 text-center" role="status">
         <p className="text-foreground font-display text-lg">{message}</p>
-        <p className="text-muted-foreground text-sm mt-1 font-mono">
-          confirma o double opt-in pra começar a receber.
-        </p>
+        <p className="text-muted-foreground text-sm mt-1 font-mono">{t("newsletter.form.successNote")}</p>
       </div>
     );
   }
@@ -78,7 +91,7 @@ export default function NewsletterForm({ compact = false }: Props) {
         required
         value={email}
         onChange={(e) => setEmail(e.target.value)}
-        placeholder="seu@email.com"
+        placeholder={t("newsletter.form.placeholder")}
         className="flex-1 bg-surface border border-border rounded-full px-5 py-3 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:ring-2 focus:ring-accent transition-shadow"
       />
       <button
@@ -86,7 +99,7 @@ export default function NewsletterForm({ compact = false }: Props) {
         disabled={status === "loading"}
         className="liquid-glass cta-glow rounded-full px-6 py-3 text-sm text-foreground hover:scale-[1.03] transition-transform disabled:opacity-60 disabled:hover:scale-100 shrink-0 cursor-pointer disabled:cursor-default"
       >
-        {status === "loading" ? "enviando…" : "Assinar"}
+        {status === "loading" ? t("newsletter.form.submitting") : t("newsletter.form.submit")}
       </button>
 
       {status === "error" && (

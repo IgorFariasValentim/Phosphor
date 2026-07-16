@@ -1,4 +1,9 @@
 ---
+import { getLangFromUrl, useTranslations } from "../i18n/utils";
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+
 const repo = import.meta.env.PUBLIC_GISCUS_REPO;
 const repoId = import.meta.env.PUBLIC_GISCUS_REPO_ID;
 const category = import.meta.env.PUBLIC_GISCUS_CATEGORY ?? "Comments";
@@ -12,13 +17,13 @@ const configured = Boolean(repo && repoId && categoryId);
     <div class="giscus mt-4" />
   ) : (
     <p class="font-mono text-xs text-muted-foreground bg-surface rounded-xl px-4 py-3 mt-4">
-      comentários via Giscus ainda não configurados — defina PUBLIC_GISCUS_* no .env
+      {t("post.commentsFallback")}
     </p>
   )
 }
 
 <p class="font-mono text-xs text-muted-foreground mt-4">
-  ou comenta no <a href="#" class="link-accent">Discord · O Kernel</a>
+  {t("post.discord")} <a href="#" class="link-accent">Discord · O Kernel</a>
 </p>
 
 {
@@ -36,7 +41,7 @@ const configured = Boolean(repo && repoId && categoryId);
       data-emit-metadata="0"
       data-input-position="top"
       data-theme="dark_dimmed"
-      data-lang="pt"
+      data-lang={lang}
       crossorigin="anonymous"
       async
     />

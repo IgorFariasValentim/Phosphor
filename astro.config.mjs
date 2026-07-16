@@ -17,6 +17,11 @@ export default defineConfig({
   site,
   output: "server",
   adapter: node({ mode: "standalone" }),
+  i18n: {
+    defaultLocale: "pt",
+    locales: ["pt", "en"],
+    routing: { prefixDefaultLocale: false },
+  },
   vite: {
     plugins: [tailwindcss()],
   },
@@ -50,6 +55,11 @@ export default defineConfig({
     }),
     mdx(),
     react(),
-    sitemap(),
+    sitemap({
+      i18n: {
+        defaultLocale: "pt",
+        locales: { pt: "pt-BR", en: "en-US" },
+      },
+    }),
   ],
 });

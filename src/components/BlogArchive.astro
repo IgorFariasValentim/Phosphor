@@ -2,6 +2,7 @@
 import type { CollectionEntry } from "astro:content";
 import type { Page } from "astro";
 import PostCard from "./PostCard.astro";
+import { getLangFromUrl, useTranslations, useTranslatedPath } from "../i18n/utils";
 
 interface Props {
   page: Page<CollectionEntry<"posts">>;
@@ -12,23 +13,27 @@ interface Props {
 
 const { page, minutesReadMap, activeCategory, featured } = Astro.props;
 
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+const tp = useTranslatedPath(lang);
+
 const categories = [
-  { value: undefined, label: "Todos", href: "/ensaios" },
-  { value: "ensaio", label: "Ensaios", href: "/categoria/ensaio" },
-  { value: "tutorial", label: "Tutoriais", href: "/categoria/tutorial" },
-  { value: "build", label: "Build", href: "/categoria/build" },
-  { value: "review", label: "Reviews", href: "/categoria/review" },
-  { value: "til", label: "TIL", href: "/categoria/til" },
-  { value: "news", label: "News", href: "/categoria/news" },
+  { value: undefined, label: t("archive.filter.all"), href: tp("/ensaios") },
+  { value: "ensaio", label: t("pillar.ensaio.label"), href: tp("/categoria/ensaio") },
+  { value: "tutorial", label: t("pillar.tutorial.label"), href: tp("/categoria/tutorial") },
+  { value: "build", label: t("pillar.build.label"), href: tp("/categoria/build") },
+  { value: "review", label: t("pillar.review.label"), href: tp("/categoria/review") },
+  { value: "til", label: t("pillar.til.label"), href: tp("/categoria/til") },
+  { value: "news", label: t("pillar.news.label"), href: tp("/categoria/news") },
 ];
 
 const categoryLabels: Record<string, string> = {
-  ensaio: "ensaio",
-  tutorial: "tutorial",
-  news: "news",
-  build: "build",
-  review: "review",
-  til: "til",
+  ensaio: t("pillar.ensaio.label"),
+  tutorial: t("pillar.tutorial.label"),
+  news: t("pillar.news.label"),
+  build: t("pillar.build.label"),
+  review: t("pillar.review.label"),
+  til: t("pillar.til.label"),
 };
 
 const featuredMinutes = featured ? minutesReadMap[featured.id] : undefined;
@@ -62,17 +67,17 @@ const featuredMinutes = featured ? minutesReadMap[featured.id] : undefined;
 {
   featured && (
     <a
-      href={`/ensaios/${featured.id}`}
+      href={tp(`/ensaios/${featured.id}`)}
       class="group block bg-surface rounded-3xl p-8 md:p-12 mb-12 hover:ring-1 hover:ring-accent/30 transition"
     >
       <div class="flex items-center gap-2 font-mono text-[11px] tracking-wide text-muted-foreground uppercase mb-4">
-        <span class="text-accent">destaque</span>
+        <span class="text-accent">{t("archive.featured")}</span>
         <span aria-hidden="true">·</span>
         <span>{categoryLabels[featured.data.category]}</span>
         {featuredMinutes && (
           <>
             <span aria-hidden="true">·</span>
-            <span>{featuredMinutes} min</span>
+            <span>{featuredMinutes} {t("archive.minRead")}</span>
           </>
         )}
       </div>
@@ -87,9 +92,9 @@ const featuredMinutes = featured ? minutesReadMap[featured.id] : undefined;
 {
   page.data.length === 0 ? (
     <div class="text-center py-24">
-      <p class="font-display text-2xl text-foreground mb-3">Nada aqui ainda — mas tem coisa vindo.</p>
-      <a href="/newsletter" class="link-accent font-mono text-sm">
-        assina a newsletter pra saber assim que sair →
+      <p class="font-display text-2xl text-foreground mb-3">{t("archive.empty.title")}</p>
+      <a href={tp("/newsletter")} class="link-accent font-mono text-sm">
+        {t("archive.empty.cta")}
       </a>
     </div>
   ) : (
@@ -111,7 +116,7 @@ const featuredMinutes = featured ? minutesReadMap[featured.id] : undefined;
           page.url.prev ? "text-foreground hover:scale-[1.03]" : "text-muted-foreground/40 pointer-events-none"
         }`}
       >
-        ← anterior
+        {t("archive.pagination.prev")}
       </a>
       <span class="font-mono text-xs text-muted-foreground">
         {page.currentPage} / {page.lastPage}
@@ -123,7 +128,7 @@ const featuredMinutes = featured ? minutesReadMap[featured.id] : undefined;
           page.url.next ? "text-foreground hover:scale-[1.03]" : "text-muted-foreground/40 pointer-events-none"
         }`}
       >
-        próximo →
+        {t("archive.pagination.next")}
       </a>
     </div>
   )

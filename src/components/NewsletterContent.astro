@@ -1,0 +1,60 @@
+---
+import NewsletterForm from "./islands/NewsletterForm";
+import { getLangFromUrl, useTranslations } from "../i18n/utils";
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+
+const confirmed = Astro.url.searchParams.get("confirmed") === "1";
+const error = Astro.url.searchParams.get("error");
+
+const errorKeys: Record<string, "newsletter.error.missing_token" | "newsletter.error.invalid_token" | "newsletter.error.server_error"> = {
+  missing_token: "newsletter.error.missing_token",
+  invalid_token: "newsletter.error.invalid_token",
+  server_error: "newsletter.error.server_error",
+};
+---
+
+<section class="max-w-3xl mx-auto px-6 md:px-8 pt-28 pb-24 text-center">
+  <h1 class="font-display text-5xl md:text-6xl text-foreground leading-[1.05]">
+    {t("newsletter.title.plain")}<span class="text-glow">{t("newsletter.title.glow")}</span>
+  </h1>
+
+  {
+    confirmed && (
+      <div class="mt-8 bg-surface-2 rounded-xl px-5 py-4 inline-block" role="status">
+        <p class="text-foreground font-display text-lg">{t("newsletter.confirmed.title")}</p>
+        <p class="text-muted-foreground text-sm mt-1">{t("newsletter.confirmed.subtitle")}</p>
+      </div>
+    )
+  }
+  {
+    error && (
+      <div class="mt-8 bg-surface-2 rounded-xl px-5 py-4 inline-block" role="alert">
+        <p class="text-amber-400 font-mono text-sm">
+          {error in errorKeys ? t(errorKeys[error]) : t("newsletter.error.generic")}
+        </p>
+      </div>
+    )
+  }
+
+  <ul class="mt-10 flex flex-col sm:flex-row items-center justify-center gap-6 sm:gap-10 font-mono text-sm text-muted-foreground">
+    <li class="flex items-center gap-2">
+      <span class="text-accent">✓</span> {t("newsletter.perk1")}
+    </li>
+    <li class="flex items-center gap-2">
+      <span class="text-accent">✓</span> {t("newsletter.perk2")}
+    </li>
+    <li class="flex items-center gap-2">
+      <span class="text-accent">✓</span> {t("newsletter.perk3")}
+    </li>
+  </ul>
+
+  <div class="mt-12">
+    <NewsletterForm client:visible />
+  </div>
+
+  <p class="font-mono text-[11px] text-muted-foreground mt-6 max-w-md mx-auto leading-relaxed">
+    {t("newsletter.privacy")}
+  </p>
+</section>

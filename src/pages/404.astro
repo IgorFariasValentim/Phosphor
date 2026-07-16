@@ -8,16 +8,42 @@ import BaseLayout from "../layouts/BaseLayout.astro";
   <section class="min-h-[70vh] flex flex-col items-center justify-center text-center px-6">
     <div class="h-3 w-3 rounded-full bg-accent shadow-[0_0_24px_hsl(var(--accent)/0.6)] mb-8 animate-flicker">
     </div>
-    <h1 class="font-display text-7xl text-foreground mb-4">404</h1>
-    <p class="text-muted-foreground text-lg mb-10">Sinal perdido no escuro.</p>
+    <h1 class="font-display text-7xl text-foreground mb-4" data-i18n="notFound.title">404</h1>
+    <p class="text-muted-foreground text-lg mb-10" data-i18n="notFound.subtitle">Sinal perdido no escuro.</p>
     <div class="flex items-center gap-6">
-      <a href="/" class="liquid-glass cta-glow rounded-full px-6 py-2.5 text-sm text-foreground hover:scale-[1.03] transition-transform">
+      <a
+        href="/"
+        data-i18n="notFound.home"
+        data-i18n-href-en="/en"
+        class="liquid-glass cta-glow rounded-full px-6 py-2.5 text-sm text-foreground hover:scale-[1.03] transition-transform"
+      >
         voltar pro início
       </a>
-      <a href="/ensaios" class="link-accent text-sm font-mono">ler os ensaios</a>
+      <a
+        href="/ensaios"
+        data-i18n="notFound.essays"
+        data-i18n-href-en="/en/ensaios"
+        class="link-accent text-sm font-mono"
+      >
+        ler os ensaios
+      </a>
     </div>
   </section>
 </BaseLayout>
+
+<script>
+  import { ui } from "../i18n/ui";
+
+  if (window.location.pathname.startsWith("/en")) {
+    document.documentElement.lang = "en";
+    document.querySelectorAll<HTMLElement>("[data-i18n]").forEach((el) => {
+      const key = el.dataset.i18n as keyof (typeof ui)["en"];
+      if (ui.en[key]) el.textContent = ui.en[key];
+      const enHref = el.dataset.i18nHrefEn;
+      if (enHref && el instanceof HTMLAnchorElement) el.href = enHref;
+    });
+  }
+</script>
 
 <style>
   @keyframes flicker {

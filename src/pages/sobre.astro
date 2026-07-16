@@ -2,83 +2,12 @@
 export const prerender = true;
 
 import BaseLayout from "../layouts/BaseLayout.astro";
-
-const pilares = [
-  { n: "01", label: "Ensaios", description: "Reflexões mais longas sobre tech, design e o ofício de programar." },
-  { n: "02", label: "Tutoriais", description: "Passo a passo prático — construa algo enquanto lê." },
-  { n: "03", label: "News", description: "Curadoria de IA e tech, sem ruído." },
-  { n: "04", label: "Build in public", description: "Bastidores de coisas sendo construídas em público." },
-  { n: "05", label: "Reviews", description: "Ferramentas, libs e produtos testados de verdade." },
-  { n: "06", label: "TIL", description: "Anotações rápidas — coisas que aprendi hoje." },
-];
+import SobreContent from "../components/SobreContent.astro";
 ---
 
 <BaseLayout
   title="Sobre"
-  description="Um blog de tech, dev e IA em português — leitura leve por padrão, com animação onde fica bom."
+  description="Um blog de tech, dev e IA — leitura leve por padrão."
 >
-  <section class="max-w-4xl mx-auto px-6 md:px-8 pt-32 pb-20 text-center">
-    <h1 class="font-display text-5xl md:text-7xl text-foreground leading-[1.05]">
-      O que é <span class="text-glow">Phosphor.</span>
-    </h1>
-    <p class="text-muted-foreground text-lg sm:text-xl mt-6 max-w-2xl mx-auto leading-relaxed">
-      Um blog de tech, dev e IA em português — leitura leve por padrão, com animação onde fica bom.
-    </p>
-  </section>
-
-  <section class="max-w-[68ch] mx-auto px-6 md:px-8 py-16">
-    <p class="text-foreground/85 text-lg leading-relaxed">
-      Animação é tempero, não o prato principal. O Phosphor é ensaios e tutoriais sobre dev e IA,
-      escritos com calma e revisados de verdade — sem tradução apressada, sem enrolação.
-    </p>
-
-    <blockquote class="my-10 border-l-2 border-accent/50 pl-6 font-display italic text-2xl text-foreground/80">
-      Se tudo brilha, nada chama atenção — o olho não tem para onde ir.
-    </blockquote>
-
-    <p class="text-foreground/85 text-lg leading-relaxed">
-      O nome vem de um resíduo de luz: o fósforo de um CRT continua emitindo depois que o feixe já
-      passou. É essa ideia que guia o design e o conteúdo aqui.
-    </p>
-  </section>
-
-  <section class="max-w-4xl mx-auto px-6 md:px-8 py-16">
-    <p class="font-mono text-xs tracking-widest uppercase text-muted-foreground mb-8">// pilares</p>
-    <ul class="flex flex-col divide-y divide-border">
-      {
-        pilares.map((p) => (
-          <li class="flex items-baseline gap-6 py-5">
-            <span class="font-mono text-sm text-accent shrink-0">{p.n}</span>
-            <div>
-              <p class="font-display text-xl text-foreground">{p.label}</p>
-              <p class="text-muted-foreground text-sm mt-1">{p.description}</p>
-            </div>
-          </li>
-        ))
-      }
-    </ul>
-  </section>
-
-  <section class="max-w-4xl mx-auto px-6 md:px-8 py-16">
-    <p class="font-mono text-xs tracking-widest uppercase text-muted-foreground mb-8">// quem faz</p>
-    <div class="flex flex-col sm:flex-row items-start gap-6">
-      <div class="h-20 w-20 rounded-full bg-surface-2 flex items-center justify-center font-display text-3xl text-glow shrink-0">
-        P
-      </div>
-      <div>
-        <p class="font-display text-2xl text-foreground">Igor Farias</p>
-        <p class="text-muted-foreground mt-2 leading-relaxed max-w-xl">
-          <!-- <SUA_BIO> — troque por uma bio real de 2-3 linhas. -->
-          Escrevendo sobre dev e IA em português, tentando manter a luz baixa e o sinal alto.
-        </p>
-        <div class="flex gap-4 mt-4 font-mono text-sm">
-          <a href="https://github.com/IgorFariasValentim" target="_blank" rel="noopener noreferrer" class="link-accent">
-            github
-          </a>
-          <a href="#" class="link-accent">discord · o kernel</a>
-          <a href="mailto:oi@phosphor.blog" class="link-accent">email</a>
-        </div>
-      </div>
-    </div>
-  </section>
+  <SobreContent />
 </BaseLayout>

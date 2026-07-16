@@ -1,6 +1,7 @@
 ---
 import { Image } from "astro:assets";
 import type { CollectionEntry } from "astro:content";
+import { getLangFromUrl, useTranslations, useTranslatedPath } from "../i18n/utils";
 
 interface Props {
   post: CollectionEntry<"posts">;
@@ -11,16 +12,24 @@ interface Props {
 const { post, minutesRead, withCover = false } = Astro.props;
 const { title, description, pubDate, category, tags, cover, coverAlt } = post.data;
 
-const dateLabel = pubDate.toLocaleDateString("pt-BR", { day: "2-digit", month: "short", year: "numeric" });
-const href = `/ensaios/${post.id}`;
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+const tp = useTranslatedPath(lang);
+
+const dateLabel = pubDate.toLocaleDateString(lang === "pt" ? "pt-BR" : "en-US", {
+  day: "2-digit",
+  month: "short",
+  year: "numeric",
+});
+const href = tp(`/ensaios/${post.id}`);
 
 const categoryLabels: Record<string, string> = {
-  ensaio: "ensaio",
-  tutorial: "tutorial",
-  news: "news",
-  build: "build",
-  review: "review",
-  til: "til",
+  ensaio: t("pillar.ensaio.label"),
+  tutorial: t("pillar.tutorial.label"),
+  news: t("pillar.news.label"),
+  build: t("pillar.build.label"),
+  review: t("pillar.review.label"),
+  til: t("pillar.til.label"),
 };
 ---
 
@@ -48,7 +57,7 @@ const categoryLabels: Record<string, string> = {
     {minutesRead && (
       <>
         <span aria-hidden="true">·</span>
-        <span>{minutesRead} min</span>
+        <span>{minutesRead} {t("archive.minRead")}</span>
       </>
     )}
   </div>

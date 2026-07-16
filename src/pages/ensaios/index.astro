@@ -4,6 +4,11 @@ export const prerender = true;
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import BlogArchive from "../../components/BlogArchive.astro";
 import { getPublishedPosts, getMinutesReadMap } from "../../lib/posts";
+import { getLangFromUrl, useTranslations, useTranslatedPath } from "../../i18n/utils";
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+const tp = useTranslatedPath(lang);
 
 const PAGE_SIZE = 9;
 
@@ -23,25 +28,20 @@ const page = {
   currentPage: 1,
   lastPage: Math.max(1, Math.ceil(rest.length / PAGE_SIZE)),
   url: {
-    current: "/ensaios",
+    current: tp("/ensaios"),
     prev: undefined,
-    next: rest.length > PAGE_SIZE ? "/ensaios/pagina/2" : undefined,
+    next: rest.length > PAGE_SIZE ? tp("/ensaios/pagina/2") : undefined,
     first: undefined,
     last: undefined,
   },
 };
 ---
 
-<BaseLayout
-  title="Ensaios"
-  description="Tudo que escrevi sobre desenvolvimento e inteligência artificial — ensaios, tutoriais, TIL e mais."
->
+<BaseLayout title={t("archive.title")} description={t("archive.dek")}>
   <section class="max-w-7xl mx-auto px-6 md:px-8 pt-28 pb-24">
-    <p class="font-mono text-xs tracking-widest uppercase text-muted-foreground mb-4">// arquivo</p>
-    <h1 class="font-display text-5xl md:text-6xl text-foreground leading-[1.05] mb-4">Tudo que escrevi</h1>
-    <p class="text-muted-foreground text-lg max-w-2xl mb-12">
-      Ensaios, tutoriais, curadoria e anotações rápidas sobre dev &amp; IA — em português.
-    </p>
+    <p class="font-mono text-xs tracking-widest uppercase text-muted-foreground mb-4">{t("archive.eyebrow")}</p>
+    <h1 class="font-display text-5xl md:text-6xl text-foreground leading-[1.05] mb-4">{t("archive.title")}</h1>
+    <p class="text-muted-foreground text-lg max-w-2xl mb-12">{t("archive.dek")}</p>
 
     <BlogArchive page={page} minutesReadMap={minutesReadMap} featured={featured} />
   </section>

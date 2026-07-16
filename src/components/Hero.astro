@@ -1,33 +1,37 @@
 ---
+import { getLangFromUrl, useTranslations, useTranslatedPath } from "../i18n/utils";
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+const tp = useTranslatedPath(lang);
 ---
 
 <div class="relative z-10 flex flex-col items-center text-center px-6 pt-32 pb-40">
   <p
     class="animate-fade-rise text-[10px] sm:text-xs tracking-widest text-muted-foreground mb-6 font-mono"
   >
-    // tech · dev · inteligência artificial — em português
+    {t("hero.eyebrow")}
   </p>
 
   <h1
     class="animate-fade-rise text-5xl sm:text-7xl md:text-8xl leading-[0.95] tracking-[-2.46px] max-w-5xl font-normal text-muted-foreground font-display"
   >
-    Tech, código e IA que <em class="not-italic text-glow">brilham no escuro.</em>
+    {t("hero.title.plain")}<em class="not-italic text-glow">{t("hero.title.glow")}</em>
   </h1>
 
   <p class="animate-fade-rise-delay text-muted-foreground text-base sm:text-lg max-w-2xl mt-8 leading-relaxed">
-    Ensaios, tutoriais e curadoria sobre desenvolvimento e inteligência artificial — em português.
-    Leitura leve por padrão, com animação onde fica bom.
+    {t("hero.subtext")}
   </p>
 
   <div class="animate-fade-rise-delay-2 mt-12 flex items-center gap-5">
     <a
-      href="/newsletter"
+      href={tp("/newsletter")}
       class="liquid-glass cta-glow rounded-full px-14 py-5 text-base text-foreground hover:scale-[1.03] transition-transform cursor-pointer"
     >
-      Assinar a newsletter
+      {t("hero.cta.primary")}
     </a>
-    <a href="/ensaios" class="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
-      Ler os posts
+    <a href={tp("/ensaios")} class="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
+      {t("hero.cta.secondary")}
       <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4">
         <path d="M5 12h14" />
         <path d="m12 5 7 7-7 7" />

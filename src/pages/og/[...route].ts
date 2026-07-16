@@ -12,7 +12,7 @@ const pages: Record<string, { title: string; description: string }> = Object.fro
 // always include a generic fallback image at /og/default.png
 pages["default"] = {
   title: "Phosphor",
-  description: "Tech, dev & IA em português.",
+  description: "Tech, dev & IA.",
 };
 
 export const { getStaticPaths, GET } = await OGImageRoute({

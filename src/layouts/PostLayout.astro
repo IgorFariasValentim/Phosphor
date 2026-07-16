@@ -5,6 +5,7 @@ import GlowDivider from "../components/mdx/GlowDivider.astro";
 import PostCard from "../components/PostCard.astro";
 import NewsletterInline from "../components/NewsletterInline.astro";
 import Giscus from "../components/Giscus.astro";
+import { getLangFromUrl, useTranslations, useTranslatedPath } from "../i18n/utils";
 
 interface Props {
   post: CollectionEntry<"posts">;
@@ -18,20 +19,32 @@ interface Props {
 const { post, minutesRead, headings, prevPost, nextPost, relatedPosts } = Astro.props;
 const { title, description, pubDate, updatedDate, category, tags, cover, coverAlt, author } = post.data;
 
-const dateLabel = pubDate.toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" });
-const updatedLabel = updatedDate?.toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" });
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+const tp = useTranslatedPath(lang);
+
+const dateLabel = pubDate.toLocaleDateString(lang === "pt" ? "pt-BR" : "en-US", {
+  day: "2-digit",
+  month: "long",
+  year: "numeric",
+});
+const updatedLabel = updatedDate?.toLocaleDateString(lang === "pt" ? "pt-BR" : "en-US", {
+  day: "2-digit",
+  month: "long",
+  year: "numeric",
+});
 
 const categoryLabels: Record<string, string> = {
-  ensaio: "ensaio",
-  tutorial: "tutorial",
-  news: "news",
-  build: "build",
-  review: "review",
-  til: "til",
+  ensaio: t("pillar.ensaio.label"),
+  tutorial: t("pillar.tutorial.label"),
+  news: t("pillar.news.label"),
+  build: t("pillar.build.label"),
+  review: t("pillar.review.label"),
+  til: t("pillar.til.label"),
 };
 
 const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
-const canonicalPath = `/ensaios/${post.id}`;
+const canonicalPath = tp(`/ensaios/${post.id}`);
 ---
 
 <BaseLayout
@@ -44,9 +57,8 @@ const canonicalPath = `/ensaios/${post.id}`;
 >
   <div class="reading-progress" aria-hidden="true"></div>
 
-  <div class="max-w-7xl mx-auto px-6 md:px-8">
-    <div class="xl:grid xl:grid-cols-[1fr_240px] xl:gap-12">
-      <article class="max-w-[68ch] mx-auto xl:mx-0 pt-16 pb-24 w-full" data-pagefind-body>
+  <div class="max-w-[68ch] mx-auto px-6 md:px-8 relative">
+      <article class="pt-16 pb-24 w-full" data-pagefind-body>
         <header>
           <p class="font-mono text-xs tracking-widest uppercase text-glow mb-4" data-pagefind-meta="category">{categoryLabels[category]}</p>
           <h1 class="font-display text-4xl md:text-5xl leading-[1.05] tracking-[-1px] text-foreground">
@@ -56,13 +68,13 @@ const canonicalPath = `/ensaios/${post.id}`;
           <div class="flex flex-wrap items-center gap-2 mt-6 font-mono text-xs text-muted-foreground">
             <span>{dateLabel}</span>
             <span aria-hidden="true">·</span>
-            <span>{minutesRead} min de leitura</span>
+            <span>{minutesRead} {t("post.minRead")}</span>
             <span aria-hidden="true">·</span>
             <span>{author}</span>
             {updatedLabel && (
               <>
                 <span aria-hidden="true">·</span>
-                <span>atualizado em {updatedLabel}</span>
+                <span>{t("post.updated")} {updatedLabel}</span>
               </>
             )}
           </div>
@@ -70,7 +82,7 @@ const canonicalPath = `/ensaios/${post.id}`;
             <div class="flex flex-wrap gap-2 mt-5">
               {tags.map((tag) => (
                 <a
-                  href={`/tags/${tag}`}
+                  href={tp(`/tags/${tag}`)}
                   class="font-mono text-[11px] tracking-wide uppercase text-muted-foreground bg-surface-2 hover:text-accent transition-colors rounded-full px-3 py-1"
                 >
                   #{tag}
@@ -100,12 +112,12 @@ const canonicalPath = `/ensaios/${post.id}`;
         <footer>
           <div class="flex items-center justify-between flex-wrap gap-4">
             <div class="flex items-center gap-3">
-              <span class="font-mono text-xs text-muted-foreground">compartilhar:</span>
+              <span class="font-mono text-xs text-muted-foreground">{t("post.share")}</span>
               <button
                 type="button"
                 data-copy-link={canonicalPath}
                 class="liquid-glass rounded-full p-2 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
-                aria-label="Copiar link"
+                aria-label={t("post.copyLink")}
               >
                 <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
               </button>
@@ -114,7 +126,7 @@ const canonicalPath = `/ensaios/${post.id}`;
                 target="_blank"
                 rel="noopener noreferrer"
                 class="liquid-glass rounded-full p-2 text-muted-foreground hover:text-foreground transition-colors"
-                aria-label="Compartilhar no X"
+                aria-label={t("post.shareX")}
               >
                 <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
               </a>
@@ -123,7 +135,7 @@ const canonicalPath = `/ensaios/${post.id}`;
                 target="_blank"
                 rel="noopener noreferrer"
                 class="liquid-glass rounded-full p-2 text-muted-foreground hover:text-foreground transition-colors"
-                aria-label="Compartilhar no LinkedIn"
+                aria-label={t("post.shareLinkedIn")}
               >
                 <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 1 1 0-4.124 2.062 2.062 0 0 1 0 4.124zM7.114 20.452H3.56V9h3.554v11.452z"/></svg>
               </a>
@@ -136,21 +148,21 @@ const canonicalPath = `/ensaios/${post.id}`;
             </div>
             <div>
               <p class="font-display text-lg text-foreground">{author}</p>
-              <p class="text-sm text-muted-foreground">Ensaios e tutoriais sobre dev &amp; IA, em português.</p>
+              <p class="text-sm text-muted-foreground">{t("post.authorBio")}</p>
             </div>
           </div>
 
           {(prevPost || nextPost) && (
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-8">
               {prevPost && (
-                <a href={`/ensaios/${prevPost.id}`} class="liquid-glass rounded-2xl p-5 hover:scale-[1.01] transition-transform">
-                  <p class="font-mono text-[11px] text-muted-foreground mb-1">← anterior</p>
+                <a href={tp(`/ensaios/${prevPost.id}`)} class="liquid-glass rounded-2xl p-5 hover:scale-[1.01] transition-transform">
+                  <p class="font-mono text-[11px] text-muted-foreground mb-1">{t("post.prev")}</p>
                   <p class="font-display text-lg text-foreground line-clamp-2">{prevPost.data.title}</p>
                 </a>
               )}
               {nextPost && (
-                <a href={`/ensaios/${nextPost.id}`} class="liquid-glass rounded-2xl p-5 text-right hover:scale-[1.01] transition-transform sm:col-start-2">
-                  <p class="font-mono text-[11px] text-muted-foreground mb-1">próximo →</p>
+                <a href={tp(`/ensaios/${nextPost.id}`)} class="liquid-glass rounded-2xl p-5 text-right hover:scale-[1.01] transition-transform sm:col-start-2">
+                  <p class="font-mono text-[11px] text-muted-foreground mb-1">{t("post.next")}</p>
                   <p class="font-display text-lg text-foreground line-clamp-2">{nextPost.data.title}</p>
                 </a>
               )}
@@ -159,7 +171,7 @@ const canonicalPath = `/ensaios/${post.id}`;
 
           {relatedPosts.length > 0 && (
             <div class="mt-14">
-              <p class="font-mono text-xs tracking-widest uppercase text-muted-foreground mb-5">// relacionados</p>
+              <p class="font-mono text-xs tracking-widest uppercase text-muted-foreground mb-5">{t("post.related")}</p>
               <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                 {relatedPosts.map((related) => (
                   <PostCard post={related} />
@@ -171,16 +183,16 @@ const canonicalPath = `/ensaios/${post.id}`;
           <NewsletterInline compact />
 
           <div class="mt-14">
-            <p class="font-mono text-xs tracking-widest uppercase text-muted-foreground mb-5">// comentários</p>
+            <p class="font-mono text-xs tracking-widest uppercase text-muted-foreground mb-5">{t("post.comments")}</p>
             <Giscus />
           </div>
         </footer>
       </article>
 
       {toc.length > 0 && (
-        <aside class="hidden xl:block">
+        <aside class="hidden 2xl:block absolute left-full top-0 ml-12 w-60 h-full">
           <div class="sticky top-24">
-            <p class="font-mono text-[11px] tracking-widest uppercase text-muted-foreground mb-4">nesta página</p>
+            <p class="font-mono text-[11px] tracking-widest uppercase text-muted-foreground mb-4">{t("post.toc")}</p>
             <ul class="flex flex-col gap-2.5 text-sm border-l border-border">
               {toc.map((h) => (
                 <li style={{ paddingLeft: h.depth === 3 ? "2rem" : "1rem" }}>
@@ -196,7 +208,6 @@ const canonicalPath = `/ensaios/${post.id}`;
           </div>
         </aside>
       )}
-    </div>
   </div>
 </BaseLayout>
 

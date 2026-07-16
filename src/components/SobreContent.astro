@@ -1,0 +1,74 @@
+---
+import { getLangFromUrl, useTranslations } from "../i18n/utils";
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+
+const pilares = [
+  { n: "01", label: t("pillar.ensaio.label"), description: t("pillar.ensaio.description") },
+  { n: "02", label: t("pillar.tutorial.label"), description: t("pillar.tutorial.description") },
+  { n: "03", label: t("pillar.news.label"), description: t("pillar.news.description") },
+  { n: "04", label: t("pillar.build.label"), description: t("pillar.build.description") },
+  { n: "05", label: t("pillar.review.label"), description: t("pillar.review.description") },
+  { n: "06", label: t("pillar.til.label"), description: t("pillar.til.description") },
+];
+---
+
+<section class="max-w-4xl mx-auto px-6 md:px-8 pt-32 pb-20 text-center">
+  <h1 class="font-display text-5xl md:text-7xl text-foreground leading-[1.05]">
+    {t("sobre.title.plain")}<span class="text-glow">{t("sobre.title.glow")}</span>
+  </h1>
+  <p class="text-muted-foreground text-lg sm:text-xl mt-6 max-w-2xl mx-auto leading-relaxed">
+    {t("sobre.subtitle")}
+  </p>
+</section>
+
+<section class="max-w-[68ch] mx-auto px-6 md:px-8 py-16">
+  <p class="text-foreground/85 text-lg leading-relaxed">{t("sobre.manifesto.p1")}</p>
+
+  <blockquote class="my-10 border-l-2 border-accent/50 pl-6 font-display italic text-2xl text-foreground/80">
+    {t("sobre.manifesto.quote")}
+  </blockquote>
+
+  <p class="text-foreground/85 text-lg leading-relaxed">{t("sobre.manifesto.p2")}</p>
+</section>
+
+<section class="max-w-4xl mx-auto px-6 md:px-8 py-16">
+  <p class="font-mono text-xs tracking-widest uppercase text-muted-foreground mb-8">{t("sobre.pillars.eyebrow")}</p>
+  <ul class="flex flex-col divide-y divide-border">
+    {
+      pilares.map((p) => (
+        <li class="flex items-baseline gap-6 py-5">
+          <span class="font-mono text-sm text-accent shrink-0">{p.n}</span>
+          <div>
+            <p class="font-display text-xl text-foreground">{p.label}</p>
+            <p class="text-muted-foreground text-sm mt-1">{p.description}</p>
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<section class="max-w-4xl mx-auto px-6 md:px-8 py-16">
+  <p class="font-mono text-xs tracking-widest uppercase text-muted-foreground mb-8">{t("sobre.who.eyebrow")}</p>
+  <div class="flex flex-col sm:flex-row items-start gap-6">
+    <div class="h-20 w-20 rounded-full bg-surface-2 flex items-center justify-center font-display text-3xl text-glow shrink-0">
+      P
+    </div>
+    <div>
+      <p class="font-display text-2xl text-foreground">{t("sobre.who.name")}</p>
+      <p class="text-muted-foreground mt-2 leading-relaxed max-w-xl">
+        <!-- <SUA_BIO> — troque por uma bio real de 2-3 linhas. -->
+        {t("sobre.who.bio")}
+      </p>
+      <div class="flex gap-4 mt-4 font-mono text-sm">
+        <a href="https://github.com/IgorFariasValentim" target="_blank" rel="noopener noreferrer" class="link-accent">
+          github
+        </a>
+        <a href="#" class="link-accent">discord · o kernel</a>
+        <a href="mailto:oi@phosphor.blog" class="link-accent">email</a>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,13 @@
+---
+export const prerender = true;
+
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import NewsletterContent from "../../components/NewsletterContent.astro";
+---
+
+<BaseLayout
+  title="Newsletter"
+  description="Get Phosphor's essays and tutorials straight to your inbox. Double opt-in, zero spam, cancel whenever."
+>
+  <NewsletterContent />
+</BaseLayout>

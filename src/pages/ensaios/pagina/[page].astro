@@ -6,6 +6,7 @@ import type { CollectionEntry } from "astro:content";
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import BlogArchive from "../../../components/BlogArchive.astro";
 import { getPublishedPosts, getMinutesReadMap } from "../../../lib/posts";
+import { getLangFromUrl, useTranslations, useTranslatedPath } from "../../../i18n/utils";
 
 export const getStaticPaths = (async ({ paginate }) => {
   const allPosts = await getPublishedPosts();
@@ -18,20 +19,21 @@ interface Props {
   page: Page<CollectionEntry<"posts">>;
 }
 
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+const tp = useTranslatedPath(lang);
+
 const { page } = Astro.props as Props;
 if (page.currentPage === 2) {
-  page.url.prev = "/ensaios";
+  page.url.prev = tp("/ensaios");
 }
 const minutesReadMap = await getMinutesReadMap(page.data);
 ---
 
-<BaseLayout
-  title={`Ensaios · página ${page.currentPage}`}
-  description="Tudo que escrevi sobre desenvolvimento e inteligência artificial."
->
+<BaseLayout title={`${t("archive.title")} · ${page.currentPage}`} description={t("archive.dek")}>
   <section class="max-w-7xl mx-auto px-6 md:px-8 pt-28 pb-24">
-    <p class="font-mono text-xs tracking-widest uppercase text-muted-foreground mb-4">// arquivo</p>
-    <h1 class="font-display text-5xl md:text-6xl text-foreground leading-[1.05] mb-12">Tudo que escrevi</h1>
+    <p class="font-mono text-xs tracking-widest uppercase text-muted-foreground mb-4">{t("archive.eyebrow")}</p>
+    <h1 class="font-display text-5xl md:text-6xl text-foreground leading-[1.05] mb-12">{t("archive.title")}</h1>
 
     <BlogArchive page={page} minutesReadMap={minutesReadMap} />
   </section>

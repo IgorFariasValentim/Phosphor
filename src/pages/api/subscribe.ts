@@ -2,12 +2,15 @@ import type { APIRoute } from "astro";
 import { z } from "astro:content";
 import { getDb, ensureSchema } from "../../lib/db";
 import { sendConfirmEmail } from "../../lib/email";
+import { ui, defaultLang } from "../../i18n/ui";
+import type { Lang } from "../../i18n/utils";
 
 export const prerender = false;
 
 const bodySchema = z.object({
   email: z.string().email(),
   website: z.string().optional(), // honeypot
+  lang: z.enum(["pt", "en"]).optional(),
 });
 
 // naive in-memory per-IP rate limit — resets on cold start, good enough for a single-node deploy
@@ -28,21 +31,24 @@ export const POST: APIRoute = async ({ request, clientAddress, site }) => {
   try {
     payload = await request.json();
   } catch {
-    return json({ ok: false, message: "Corpo inválido." }, 400);
+    return json({ ok: false, message: "Invalid body." }, 400);
   }
 
   const parsed = bodySchema.safeParse(payload);
+  const lang: Lang = (payload as { lang?: Lang })?.lang === "en" ? "en" : defaultLang;
+  const t = (key: keyof (typeof ui)[typeof defaultLang]) => ui[lang][key] ?? ui[defaultLang][key];
+
   if (!parsed.success) {
-    return json({ ok: false, message: "Email inválido." }, 400);
+    return json({ ok: false, message: t("newsletter.form.errorInvalid") }, 400);
   }
 
   if (parsed.data.website) {
     // honeypot filled -> pretend success, don't tip off the bot
-    return json({ ok: true, message: "Quase lá — confirma no seu email 🌱" }, 200);
+    return json({ ok: true, message: t("newsletter.form.success") }, 200);
   }
 
   if (isRateLimited(clientAddress ?? "unknown")) {
-    return json({ ok: false, message: "Calma aí — tenta de novo em um minuto." }, 429);
+    return json({ ok: false, message: t("newsletter.form.errorRateLimit") }, 429);
   }
 
   const email = parsed.data.email.toLowerCase().trim();
@@ -58,7 +64,7 @@ export const POST: APIRoute = async ({ request, clientAddress, site }) => {
     });
 
     if (existing.rows.length > 0 && existing.rows[0].status === "active") {
-      return json({ ok: true, message: "Você já tá assinando — nenhum email extra necessário." }, 200);
+      return json({ ok: true, message: t("newsletter.form.alreadyActive") }, 200);
     }
 
     await db.execute({
@@ -70,13 +76,10 @@ export const POST: APIRoute = async ({ request, clientAddress, site }) => {
 
     await sendConfirmEmail(email, token, site?.toString() ?? import.meta.env.SITE_URL ?? "http://localhost:4321");
 
-    return json({ ok: true, message: "Quase lá — confirma no seu email 🌱" }, 200);
+    return json({ ok: true, message: t("newsletter.form.success") }, 200);
   } catch (err) {
     console.error("subscribe error", err);
-    return json(
-      { ok: false, message: "Não deu pra assinar agora. Tenta de novo em instantes." },
-      500
-    );
+    return json({ ok: false, message: t("newsletter.form.errorGeneric") }, 500);
   }
 };
 

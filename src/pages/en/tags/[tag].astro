@@ -1,0 +1,48 @@
+---
+export const prerender = true;
+
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import BlogArchive from "../../../components/BlogArchive.astro";
+import { getPublishedPosts, getMinutesReadMap } from "../../../lib/posts";
+import { getLangFromUrl, useTranslations, useTranslatedPath } from "../../../i18n/utils";
+
+export async function getStaticPaths() {
+  const allPosts = await getPublishedPosts();
+  const tags = new Set<string>();
+  allPosts.forEach((p) => p.data.tags.forEach((t) => tags.add(t)));
+
+  return Array.from(tags).map((tag) => ({ params: { tag } }));
+}
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+const tp = useTranslatedPath(lang);
+
+const { tag } = Astro.params;
+
+const allPosts = await getPublishedPosts();
+const filtered = allPosts.filter((p) => p.data.tags.includes(tag!));
+const minutesReadMap = await getMinutesReadMap(filtered);
+
+const page = {
+  data: filtered,
+  start: 0,
+  end: filtered.length - 1,
+  size: filtered.length,
+  total: filtered.length,
+  currentPage: 1,
+  lastPage: 1,
+  url: { current: tp(`/tags/${tag}`), prev: undefined, next: undefined, first: undefined, last: undefined },
+};
+---
+
+<BaseLayout title={`#${tag}`} description={`#${tag} — Phosphor`}>
+  <section class="max-w-7xl mx-auto px-6 md:px-8 pt-28 pb-24">
+    <p class="font-mono text-xs tracking-widest uppercase text-muted-foreground mb-4">{t("tags.eyebrow")}</p>
+    <h1 class="font-display text-5xl text-foreground leading-[1.05] mb-4">
+      # {tag} <span class="text-muted-foreground text-2xl font-mono align-middle">({filtered.length})</span>
+    </h1>
+
+    <BlogArchive page={page} minutesReadMap={minutesReadMap} />
+  </section>
+</BaseLayout>

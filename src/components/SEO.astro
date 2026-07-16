@@ -1,4 +1,6 @@
 ---
+import { getLangFromUrl, useTranslations, getAlternateLangPath } from "../i18n/utils";
+
 interface Props {
   title?: string;
   description?: string;
@@ -8,9 +10,12 @@ interface Props {
   modifiedTime?: Date;
 }
 
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+
 const {
   title,
-  description = "Ensaios, tutoriais e curadoria sobre desenvolvimento e inteligência artificial — em português. Leitura leve por padrão, com animação onde fica bom.",
+  description = t("seo.description"),
   ogImage,
   type = "website",
   publishedTime,
@@ -18,9 +23,16 @@ const {
 } = Astro.props;
 
 const siteName = "Phosphor";
-const pageTitle = title ? `${title} · ${siteName}` : `${siteName} — tech, dev & IA em português`;
+const pageTitle = title
+  ? `${title} · ${siteName}`
+  : lang === "pt"
+    ? `${siteName} — tech, dev & IA`
+    : `${siteName} — tech, dev & AI`;
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 const resolvedOgImage = ogImage ? new URL(ogImage, Astro.site) : new URL("/og/default.png", Astro.site);
+const alternateURL = new URL(getAlternateLangPath(Astro.url, lang), Astro.site);
+const defaultLangPath = lang === "pt" ? Astro.url.pathname : getAlternateLangPath(Astro.url, lang);
+const defaultURL = new URL(defaultLangPath, Astro.site);
 
 const websiteJsonLd = {
   "@context": "https://schema.org",
@@ -55,6 +67,8 @@ const articleJsonLd =
 
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <link rel="alternate" type="application/rss+xml" title={siteName} href="/rss.xml" />
+<link rel="alternate" hreflang={lang === "pt" ? "en" : "pt"} href={alternateURL} />
+<link rel="alternate" hreflang="x-default" href={defaultURL} />
 
 <meta property="og:type" content={type} />
 <meta property="og:site_name" content={siteName} />

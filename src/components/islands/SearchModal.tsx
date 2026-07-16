@@ -1,4 +1,12 @@
 import { useEffect, useRef, useState } from "react";
+import { ui, defaultLang } from "../../i18n/ui";
+import type { Lang } from "../../i18n/utils";
+
+function getClientLang(): Lang {
+  if (typeof window === "undefined") return defaultLang;
+  const seg = window.location.pathname.split("/")[1];
+  return seg === "en" ? "en" : defaultLang;
+}
 
 interface PagefindResult {
   id: string;
@@ -25,6 +33,8 @@ declare global {
 }
 
 export default function SearchModal() {
+  const [lang, setLang] = useState<Lang>(defaultLang);
+  const t = (key: keyof (typeof ui)[typeof defaultLang]) => ui[lang][key] ?? ui[defaultLang][key];
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<PagefindResultData[]>([]);
@@ -32,6 +42,10 @@ export default function SearchModal() {
   const [loading, setLoading] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const pagefindRef = useRef<Window["pagefind"] | null>(null);
+
+  useEffect(() => {
+    setLang(getClientLang());
+  }, []);
 
   useEffect(() => {
     const onKeydown = (e: KeyboardEvent) => {
@@ -129,7 +143,7 @@ export default function SearchModal() {
       className="fixed inset-0 z-[100] flex items-start justify-center pt-[12vh] px-4"
       role="dialog"
       aria-modal="true"
-      aria-label="Busca"
+      aria-label={lang === "pt" ? "Busca" : "Search"}
     >
       <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setOpen(false)} />
       <div className="liquid-glass-strong relative w-full max-w-xl rounded-2xl overflow-hidden">
@@ -144,7 +158,7 @@ export default function SearchModal() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={onKeyDown}
-            placeholder="Buscar posts…"
+            placeholder={t("search.placeholder")}
             className="flex-1 bg-transparent outline-none text-foreground placeholder:text-muted-foreground text-base"
           />
           <kbd className="font-mono text-[11px] text-muted-foreground border border-white/10 rounded px-1.5 py-0.5">
@@ -153,10 +167,12 @@ export default function SearchModal() {
         </div>
 
         <div className="max-h-[50vh] overflow-y-auto p-2">
-          {loading && <p className="text-muted-foreground text-sm px-4 py-6 font-mono">buscando…</p>}
+          {loading && <p className="text-muted-foreground text-sm px-4 py-6 font-mono">{t("search.loading")}</p>}
 
           {!loading && query.trim() && results.length === 0 && (
-            <p className="text-muted-foreground text-sm px-4 py-6 font-mono">nada encontrado para "{query}"</p>
+            <p className="text-muted-foreground text-sm px-4 py-6 font-mono">
+              {t("search.noResults")} "{query}"
+            </p>
           )}
 
           {!loading &&
@@ -183,9 +199,7 @@ export default function SearchModal() {
             ))}
 
           {!query.trim() && (
-            <p className="text-muted-foreground text-sm px-4 py-6 font-mono">
-              digite pra buscar ensaios, tutoriais e news.
-            </p>
+            <p className="text-muted-foreground text-sm px-4 py-6 font-mono">{t("search.empty")}</p>
           )}
         </div>
       </div>
