@@ -84,7 +84,7 @@ export default function NewsletterForm({ compact = false }: Props) {
       <button
         type="submit"
         disabled={status === "loading"}
-        className="liquid-glass cta-glow rounded-full px-6 py-3 text-sm text-foreground hover:scale-[1.03] transition-transform disabled:opacity-60 disabled:hover:scale-100 shrink-0"
+        className="liquid-glass cta-glow rounded-full px-6 py-3 text-sm text-foreground hover:scale-[1.03] transition-transform disabled:opacity-60 disabled:hover:scale-100 shrink-0 cursor-pointer disabled:cursor-default"
       >
         {status === "loading" ? "enviando…" : "Assinar"}
       </button>
