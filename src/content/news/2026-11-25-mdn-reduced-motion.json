@@ -1,0 +1,8 @@
+{
+  "title": "MDN Web Docs: prefers-reduced-motion e Acessibilidade em Animações",
+  "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion",
+  "source": "MDN Web Docs",
+  "summary": "Como adaptar animações CSS, transições e canvases interativos respeitando a preferência de movimento reduzido do sistema operacional.",
+  "date": "2026-11-25",
+  "tags": ["css", "acessibilidade", "ux"]
+}

@@ -1,0 +1,8 @@
+{
+  "title": "OWASP Top 10 for LLM Applications: Segurança em Sistemas com IA",
+  "url": "https://genai.owasp.org/llm-top-10/",
+  "source": "OWASP GenAI",
+  "summary": "Mapeamento dos principais vetores de risco em apps com LLMs, incluindo Prompt Injection, vazamento de dados sensíveis e excesso de privilégios em agentes.",
+  "date": "2026-11-25",
+  "tags": ["ia", "seguranca", "llm"]
+}

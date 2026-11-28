@@ -1,0 +1,8 @@
+{
+  "title": "Pagefind: Busca Estática Full-Text Sem Servidor para Blogs e Docs",
+  "url": "https://pagefind.app/",
+  "source": "Pagefind",
+  "summary": "Indexação pós-build que gera fragmentos leves de busca direto na pasta dist, entregando pesquisa instantânea com custo zero de infraestrutura.",
+  "date": "2026-11-27",
+  "tags": ["busca", "static-site", "performance"]
+}

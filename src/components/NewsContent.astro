@@ -8,6 +8,8 @@ const tp = useTranslatedPath(lang);
 
 const items = (await getCollection("news")).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 
+const allTags = Array.from(new Set(items.flatMap((item) => item.data.tags))).sort();
+
 const groups = items.reduce<Record<string, typeof items>>((acc, item) => {
   const key = item.data.date.toLocaleDateString(lang === "pt" ? "pt-BR" : "en-US", {
     day: "2-digit",
@@ -18,12 +20,16 @@ const groups = items.reduce<Record<string, typeof items>>((acc, item) => {
   acc[key].push(item);
   return acc;
 }, {});
+
+const searchPlaceholder = lang === "pt" ? "Filtrar notícias por título, fonte ou tema..." : "Filter news by title, source, or topic...";
+const allLabel = lang === "pt" ? "Todas" : "All";
+const noMatchesLabel = lang === "pt" ? "Nenhuma notícia encontrada para esse filtro." : "No news items match this filter.";
 ---
 
 <section class="max-w-4xl mx-auto px-6 md:px-8 pt-28 pb-24">
   <p class="font-mono text-xs tracking-widest uppercase text-muted-foreground mb-4">{t("news.eyebrow")}</p>
   <h1 class="font-display text-5xl text-foreground leading-[1.05] mb-4">{t("news.title")}</h1>
-  <p class="text-muted-foreground text-lg mb-16">{t("news.dek")}</p>
+  <p class="text-muted-foreground text-lg mb-10">{t("news.dek")}</p>
 
   {
     items.length === 0 ? (
@@ -38,39 +44,141 @@ const groups = items.reduce<Record<string, typeof items>>((acc, item) => {
         </div>
       </div>
     ) : (
-      Object.entries(groups).map(([day, dayItems]) => (
-        <div class="mb-12">
-          <p class="font-mono text-xs text-muted-foreground uppercase tracking-widest mb-4">{day}</p>
-          <div class="flex flex-col gap-4">
-            {dayItems.map((item) => (
-              <div class="bg-surface rounded-xl p-5">
-                <div class="flex items-center gap-2 font-mono text-[11px] text-muted-foreground uppercase mb-2">
-                  <span>{item.data.source}</span>
-                </div>
-                <a
-                  href={item.data.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="font-display text-xl text-foreground hover:text-glow transition-colors inline-flex items-center gap-1.5"
+      <>
+        <div class="mb-12 flex flex-col gap-4" data-news-controls>
+          <input
+            type="search"
+            placeholder={searchPlaceholder}
+            aria-label={searchPlaceholder}
+            data-news-search
+            class="w-full bg-surface border border-white/10 rounded-xl px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-accent/60 transition-colors"
+          />
+
+          {allTags.length > 0 && (
+            <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Tags">
+              <button
+                type="button"
+                data-news-tag=""
+                aria-pressed="true"
+                class="font-mono text-[11px] uppercase rounded-full px-3 py-1.5 transition-colors cursor-pointer bg-accent/15 text-accent border border-accent/40"
+              >
+                {allLabel} ({items.length})
+              </button>
+              {allTags.map((tag) => (
+                <button
+                  type="button"
+                  data-news-tag={tag}
+                  aria-pressed="false"
+                  class="font-mono text-[11px] uppercase rounded-full px-3 py-1.5 transition-colors cursor-pointer bg-surface text-muted-foreground border border-transparent hover:text-foreground hover:border-white/15"
                 >
-                  {item.data.title}
-                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" /><path d="M7 17 17 7" /></svg>
-                </a>
-                <p class="text-muted-foreground text-sm mt-2 leading-relaxed">{item.data.summary}</p>
-                {item.data.tags.length > 0 && (
-                  <div class="flex flex-wrap gap-2 mt-3">
-                    {item.data.tags.map((tag) => (
-                      <span class="font-mono text-[10px] uppercase text-muted-foreground bg-surface-2 rounded-full px-2.5 py-1">
-                        #{tag}
-                      </span>
-                    ))}
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
+                  #{tag}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
-      ))
+
+        <p data-news-empty class="hidden text-center py-12 bg-surface rounded-2xl text-muted-foreground text-sm">
+          {noMatchesLabel}
+        </p>
+
+        {Object.entries(groups).map(([day, dayItems]) => (
+          <div class="mb-12" data-news-group>
+            <p class="font-mono text-xs text-muted-foreground uppercase tracking-widest mb-4">{day}</p>
+            <div class="flex flex-col gap-4">
+              {dayItems.map((item) => (
+                <article
+                  class="bg-surface rounded-xl p-5 border border-transparent hover:border-accent/25 transition-colors"
+                  data-news-item
+                  data-tags={item.data.tags.join(",")}
+                  data-search={`${item.data.title} ${item.data.source} ${item.data.summary} ${item.data.tags.join(" ")}`.toLowerCase()}
+                >
+                  <div class="flex items-center gap-2 font-mono text-[11px] text-muted-foreground uppercase mb-2">
+                    <span>{item.data.source}</span>
+                  </div>
+                  <a
+                    href={item.data.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="font-display text-xl text-foreground hover:text-glow transition-colors inline-flex items-center gap-1.5"
+                  >
+                    {item.data.title}
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" /><path d="M7 17 17 7" /></svg>
+                  </a>
+                  <p class="text-muted-foreground text-sm mt-2 leading-relaxed">{item.data.summary}</p>
+                  {item.data.tags.length > 0 && (
+                    <div class="flex flex-wrap gap-2 mt-3">
+                      {item.data.tags.map((tag) => (
+                        <span class="font-mono text-[10px] uppercase text-muted-foreground bg-surface-2 rounded-full px-2.5 py-1">
+                          #{tag}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </article>
+              ))}
+            </div>
+          </div>
+        ))}
+      </>
     )
   }
 </section>
+
+<script>
+  const initNewsFilter = () => {
+    const searchInput = document.querySelector<HTMLInputElement>("[data-news-search]");
+    const tagButtons = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-news-tag]"));
+    const items = Array.from(document.querySelectorAll<HTMLElement>("[data-news-item]"));
+    const groups = Array.from(document.querySelectorAll<HTMLElement>("[data-news-group]"));
+    const emptyState = document.querySelector<HTMLElement>("[data-news-empty]");
+
+    if (!searchInput || items.length === 0) return;
+
+    let activeTag = "";
+
+    const activeClasses = ["bg-accent/15", "text-accent", "border-accent/40"];
+    const inactiveClasses = ["bg-surface", "text-muted-foreground", "border-transparent"];
+
+    const applyFilter = () => {
+      const query = searchInput.value.trim().toLowerCase();
+      let visibleCount = 0;
+
+      for (const item of items) {
+        const itemTags = (item.dataset.tags ?? "").split(",").filter(Boolean);
+        const searchBlob = item.dataset.search ?? "";
+        const matchesTag = !activeTag || itemTags.includes(activeTag);
+        const matchesQuery = !query || searchBlob.includes(query);
+        const show = matchesTag && matchesQuery;
+
+        item.classList.toggle("hidden", !show);
+        if (show) visibleCount += 1;
+      }
+
+      for (const group of groups) {
+        const hasVisible = group.querySelector("[data-news-item]:not(.hidden)") !== null;
+        group.classList.toggle("hidden", !hasVisible);
+      }
+
+      emptyState?.classList.toggle("hidden", visibleCount > 0);
+    };
+
+    for (const btn of tagButtons) {
+      btn.addEventListener("click", () => {
+        activeTag = btn.dataset.newsTag ?? "";
+        for (const other of tagButtons) {
+          const isCurrent = other === btn;
+          other.setAttribute("aria-pressed", String(isCurrent));
+          other.classList.remove(...(isCurrent ? inactiveClasses : activeClasses));
+          other.classList.add(...(isCurrent ? activeClasses : inactiveClasses));
+        }
+        applyFilter();
+      });
+    }
+
+    searchInput.addEventListener("input", applyFilter);
+  };
+
+  initNewsFilter();
+  document.addEventListener("astro:after-swap", initNewsFilter);
+</script>

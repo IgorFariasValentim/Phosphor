@@ -1,43 +1,48 @@
-# Astro Starter Kit: Minimal
+# ⚡ Phosphor
 
-```sh
-npm create astro@latest -- --template minimal
-```
+Blog de tecnologia, desenvolvimento de software, cibersegurança e inteligência artificial em português (com suporte bilíngue PT/EN), construído com **Astro 7**, **Tailwind CSS v4**, **MDX**, **React Three Fiber** e **Pagefind**.
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+---
 
-## 🚀 Project Structure
+## ✨ Recursos
 
-Inside of your Astro project, you'll see the following folders and files:
+- **Ensaios, Tutoriais, Builds e TILs em MDX** (`src/content/posts/`), com componentes customizados (`Callout`, `TIL`, `Figure`, `KBD`, `GlowDivider`) e tempo de leitura calculado automaticamente.
+- **Radar / Curadoria de Notícias** (`src/content/news/`), agrupado por data com busca instantânea e filtro por tags.
+- **Lab 3D Interativo** (`/lab`) usando React Three Fiber + post-processing (`Phosphor Orb`), respeitando `prefers-reduced-motion`.
+- **Busca Full-Text Estática** com **Pagefind** (`npm run postbuild`).
+- **i18n PT / EN**, **RSS** (`/rss.xml`), **Sitemap**, **Open Graph dinâmico** (`astro-og-canvas`), **Giscus** e **Newsletter** (LibSQL/Turso + Resend).
+
+---
+
+## 📁 Estrutura de Conteúdo
 
 ```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
+src/
+├── content/
+│   ├── posts/        # Artigos em .mdx (ensaio, tutorial, news, build, review, til)
+│   └── news/         # Curadoria de links em .json (title, url, source, summary, date, tags)
+├── components/       # UI Astro, componentes MDX e ilhas React/Three.js
+├── layouts/          # BaseLayout e PostLayout
+├── pages/            # Rotas PT/EN, APIs, RSS e OG
+└── content.config.ts # Schemas Zod das coleções
 ```
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+---
 
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
+## 🚀 Como Rodar Localmente
 
-Any static assets, like images, can be placed in the `public/` directory.
+Requisitos: **Node.js `>= 22.12.0`**.
 
-## 🧞 Commands
+```bash
+npm install
+cp .env.example .env
+npm run dev
+```
 
-All commands are run from the root of the project, from a terminal:
+### Build de Produção e Verificação
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+```bash
+npx astro check
+npm run build
+npm run preview
+```

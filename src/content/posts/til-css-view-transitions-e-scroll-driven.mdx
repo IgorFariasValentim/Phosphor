@@ -1,0 +1,32 @@
+---
+title: "TIL: Respeitando prefers-reduced-motion em Animações Modernas"
+description: "Uma media query simples de 4 linhas evita desconforto visual e melhora acessibilidade sem sacrificar a identidade do site."
+pubDate: 2026-11-22
+category: "til"
+tags: ["css", "acessibilidade", "frontend", "ux"]
+featured: false
+author: "Igor Farias Valentim"
+---
+
+import TIL from "../../components/mdx/TIL.astro";
+
+<TIL title="prefers-reduced-motion: reduce">
+  Pessoas com sensibilidade vestibular podem configurar o sistema operacional para reduzir animações. Respeitar essa preferência no CSS e no JavaScript torna efeitos pesados seguros para todos.
+</TIL>
+
+No CSS, basta envolver transições ou animações contínuas com a media query:
+
+```css
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+```
+
+E em experimentos 3D ou canvas (como o **Phosphor Orb** aqui no Lab), você pode checar `window.matchMedia("(prefers-reduced-motion: reduce)").matches` para pausar a rotação automática e renderizar uma cena estática limpa.

@@ -1,0 +1,43 @@
+---
+title: "Engenharia de Software na Era dos Agentes de IA: O Que Muda de Verdade"
+description: "Menos sobre gerar código rápido e mais sobre especificação clara, arquitetura limpa e verificação contínua."
+pubDate: 2026-11-28
+category: "ensaio"
+tags: ["ia", "engenharia", "arquitetura", "agentes"]
+featured: true
+author: "Igor Farias Valentim"
+---
+
+import Callout from "../../components/mdx/Callout.astro";
+
+A conversa sobre inteligência artificial no desenvolvimento de software costuma girar em torno de velocidade: quantas linhas de código um modelo consegue cuspir em dez segundos. Só que, em projetos reais, **digitar código raramente foi o gargalo principal**.
+
+O gargalo sempre foi entender o problema certo, escolher fronteiras de módulo que não virem uma bola de neve em seis meses e garantir que o sistema continua funcionando depois da décima mudança.
+
+<Callout variant="info">
+  Agentes de IA amplificam a qualidade do contexto que recebem. Em uma base organizada e bem tipada, eles aceleram entregas; em um código confuso, multiplicam bugs na mesma velocidade.
+</Callout>
+
+## 1. Especificação virou código de alto nível
+
+Quando você delega parte da implementação para um agente, a clareza da sua intenção deixa de ser um detalhe de documentação e passa a ser o **input executável** do processo:
+
+- Contratos de dados bem definidos (como schemas com `zod` ou tipos estritos em TypeScript) funcionam como trilhos de segurança.
+- Critérios de aceitação objetivos eliminam interpretações ambíguas antes mesmo da primeira linha escrita.
+- Dividir uma tarefa grande em etapas pequenas e verificáveis reduz erros em cascata.
+
+## 2. Verificação importa mais do que geração
+
+Gerar código ficou barato; **confiar no código** ficou ainda mais valioso. Por isso, o fluxo mais eficiente hoje combina:
+
+1. **Checagem estática** (`tsc`, `astro check`, linters) rodando a cada alteração.
+2. **Testes focados em comportamento**, não em detalhes internos frágeis.
+3. **Revisão crítica humana** para segurança, performance e decisões de produto.
+
+<Callout variant="tip">
+  Sempre peça para validar o build e os tipos depois de qualquer mudança automatizada. Um erro pego em 3 segundos no terminal economiza horas em produção.
+</Callout>
+
+## 3. O diferencial continua sendo repertório técnico
+
+Quem domina fundamentos — HTTP, bancos de dados, segurança, estrutura de dados, UX e arquitetura — consegue dirigir agentes com precisão cirúrgica. A IA não substitui o senso crítico de engenharia: ela torna esse senso crítico muito mais alavancado.

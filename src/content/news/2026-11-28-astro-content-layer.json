@@ -1,0 +1,8 @@
+{
+  "title": "Astro Content Layer e Arquitetura de Ilhas para Sites Rápidos",
+  "url": "https://docs.astro.build/en/guides/content-collections/",
+  "source": "Astro Docs",
+  "summary": "Como a Content Layer API unifica arquivos MDX, JSON e fontes externas com validação tipada via Zod no momento do build.",
+  "date": "2026-11-28",
+  "tags": ["astro", "frontend", "performance"]
+}
