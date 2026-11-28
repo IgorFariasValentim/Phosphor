@@ -1,0 +1,8 @@
+{
+  "title": "OWASP Top 10: Guia Essencial de Riscos em Aplicações Web",
+  "url": "https://owasp.org/www-project-top-ten/",
+  "source": "OWASP",
+  "summary": "Referência indispensável para revisar controle de acesso, injeção, falhas criptográficas e configurações inseguras em projetos web.",
+  "date": "2026-11-27",
+  "tags": ["seguranca", "ciberseguranca", "backend"]
+}

@@ -1,0 +1,38 @@
+---
+title: "Checklist Prático de Segurança Web Antes do Primeiro Deploy"
+description: "Os erros mais comuns em aplicações web reais e um checklist direto ao ponto para evitar exposições bobas em produção."
+pubDate: 2026-11-24
+category: "build"
+tags: ["seguranca", "ciberseguranca", "backend", "deploy"]
+featured: false
+author: "Igor Farias Valentim"
+---
+
+import Callout from "../../components/mdx/Callout.astro";
+
+A maioria dos incidentes em projetos pequenos e médios não nasce de ataques sofisticados de dia zero — nasce de configurações esquecidas na pressa do primeiro deploy.
+
+Antes de colocar qualquer aplicação no ar, vale passar por um checklist curto e objetivo.
+
+## 1. Segredos nunca entram no Git
+
+- Confira se `.env`, chaves privadas e dumps de banco estão no `.gitignore`.
+- Mantenha um `.env.example` apenas com os nomes das variáveis, nunca com valores reais.
+- Se uma credencial vazou em algum commit público, **rotacione a chave imediatamente** — apenas apagar o arquivo em um commit futuro não remove o histórico do Git.
+
+<Callout variant="warn">
+  Um único arquivo <code>.env</code> commitado em repositório público costuma ser varrido por bots automatizados em poucos minutos.
+</Callout>
+
+## 2. Validação e consultas parametrizadas
+
+- Nunca confie em dados vindos do cliente (formulários, query strings, headers ou JSON de API).
+- Use validação de schema no servidor e **prepared statements** em qualquer consulta SQL para eliminar SQL Injection pela raiz.
+
+## 3. Cabeçalhos e cookies seguros
+
+- Cookies de sessão devem usar `HttpOnly`, `Secure` e `SameSite=Lax` (ou `Strict`).
+- Ative cabeçalhos básicos de proteção (`X-Content-Type-Options: nosniff`, `Referrer-Policy` e `Content-Security-Policy` adequada ao seu site).
+- Proteja endpoints públicos (como formulários de newsletter ou login) com validação de origem e *rate limiting*.
+
+Segurança não precisa travar o ritmo de entrega — quando vira hábito de checklist, ela economiza dor de cabeça desde o dia 1.

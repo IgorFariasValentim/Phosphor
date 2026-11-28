@@ -1,0 +1,47 @@
+---
+title: "Arquitetura de Ilhas no Astro: Zero JavaScript por Padrão na Prática"
+description: "Como o modelo de Islands do Astro entrega sites rápidos, SEO forte e interatividade cirúrgica só onde importa."
+pubDate: 2026-11-26
+category: "tutorial"
+tags: ["astro", "performance", "frontend", "arquitetura"]
+featured: false
+author: "Igor Farias Valentim"
+---
+
+import Callout from "../../components/mdx/Callout.astro";
+
+Grande parte da web moderna é conteúdo: artigos, documentação, portfólios, catálogos e landing pages. Mesmo assim, por anos virou padrão enviar centenas de kilobytes de JavaScript para hidratar páginas que são 90% texto e imagens estáticas.
+
+O **Astro** inverte essa lógica com a **Arquitetura de Ilhas (*Islands Architecture*)**: tudo vira HTML e CSS puros no build, e você escolhe exatamente quais componentes precisam de JavaScript no cliente.
+
+## Diretivas de hidratação no dia a dia
+
+No Astro, um componente React, Vue ou Svelte só envia JavaScript para o navegador quando você adiciona uma diretiva `client:*`:
+
+```astro
+---
+import SearchModal from "../components/SearchModal.tsx";
+import OrbCanvas from "../components/islands/PhosphorOrb.tsx";
+---
+
+<!-- Hidrata imediatamente ao carregar -->
+<SearchModal client:load />
+
+<!-- Só carrega o bundle 3D quando entra na viewport -->
+<OrbCanvas client:visible />
+```
+
+<Callout variant="tip">
+  Para gráficos, canvases 3D ou widgets abaixo da dobra, prefira sempre <code>client:visible</code> ou <code>client:idle</code>. O usuário vê o conteúdo principal instantaneamente.
+</Callout>
+
+## Content Collections com tipagem forte
+
+Outro ponto forte para blogs e portais de notícias é o `src/content.config.ts`. Com loaders e schemas `zod`, cada arquivo `.mdx` ou `.json` é validado em tempo de build:
+
+- Se faltar uma data, categoria válida ou URL bem formatada, o build avisa antes de ir ao ar.
+- O autocompletar do TypeScript funciona em todos os templates `.astro`.
+
+## Quando escolher Astro
+
+Se o seu projeto é focado em conteúdo, velocidade de carregamento, SEO e mistura de páginas estáticas com pontos específicos de interatividade (como busca, formulários ou experimentos 3D), o Astro entrega um equilíbrio difícil de bater.

@@ -1,0 +1,8 @@
+{
+  "title": "Tailwind CSS v4: Engine CSS-First e Integração Nativa com Vite",
+  "url": "https://tailwindcss.com/docs/installation/using-vite",
+  "source": "Tailwind CSS",
+  "summary": "Configuração simplificada direto no CSS com @tailwindcss/vite, builds muito mais rápidos e variáveis de tema nativas.",
+  "date": "2026-11-28",
+  "tags": ["css", "tailwind", "vite"]
+}
